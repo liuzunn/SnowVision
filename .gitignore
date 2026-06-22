@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.so
+
+# Virtual environment
+venv/
+.env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large data (not code)
+附件/
+reference_papers/
+figures/
+tables/
+analysis/
+experiments/
+old/
+
+# Bytecode caches (old project)
+evaluation/__pycache__/
+models/__pycache__/
+
+
+# Generated results
+data/results/
+
+# Model weights (large binary)
+*.pth
+*.pt
+*.onnx

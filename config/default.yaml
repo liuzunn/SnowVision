@@ -1,0 +1,76 @@
+# =============================================================================
+# SnowVision — Default Configuration
+# =============================================================================
+# All pipeline hyperparameters are externalized here.
+# Override any value by passing a custom config file at runtime.
+# =============================================================================
+
+pipeline:
+  # ---------------------------------------------------------------------------
+  # Adaptive fusion settings
+  # ---------------------------------------------------------------------------
+  fusion:
+    temperature: 2.0                # Softmax temperature for weight computation
+                                    # Higher = sharper weight separation
+    weight_exponents:
+      retinex_alpha: 1.0            # Brightness sensitivity for Retinex branch
+      dcp_beta: 1.0                 # Snow-level sensitivity for DCP branch
+      dce_gamma: 1.0                # Entropy sensitivity for DCE branch
+
+  # ---------------------------------------------------------------------------
+  # Post-processing applied after fusion
+  # ---------------------------------------------------------------------------
+  postprocess:
+    gamma:
+      target_mean: 128              # Desired mean brightness (0-255)
+      min: 0.3                      # Minimum gamma exponent
+      max: 3.0                      # Maximum gamma exponent
+    bilateral_filter:
+      diameter: 5                   # Pixel neighborhood diameter
+      sigma_color: 30               # Filter sigma in color space
+      sigma_space: 30               # Filter sigma in coordinate space
+
+# ---------------------------------------------------------------------------
+# Enhancement algorithm parameters
+# ---------------------------------------------------------------------------
+enhancement:
+  # Dark Channel Prior (physics-based dehazing)
+  dcp:
+    omega: 0.95                     # Haze removal strength [0, 1]
+    patch_size: 15                  # Window size for dark channel estimation
+    t0: 0.1                         # Minimum transmission threshold
+
+  # Retinex decomposition
+  retinex:
+    default_sigma: 80               # Gaussian kernel sigma for single-scale
+    msr_sigmas: [15, 80, 250]       # Sigmas for multi-scale Retinex (light snow)
+    msr_downscale: 0.5              # Downscale factor for MSR performance
+
+  # CLAHE (Contrast Limited Adaptive Histogram Equalization)
+  clahe:
+    clip_limit:
+      clear: 2.5                    # Contrast clip limit, clear scenes
+      light: 3.0                    # Contrast clip limit, light snow
+      heavy: 4.0                    # Contrast clip limit, heavy snow
+    grid_size:
+      clear: [8, 8]                 # Tile grid, clear scenes
+      light: [8, 8]                 # Tile grid, light snow
+      heavy: [4, 4]                 # Tile grid, heavy snow (finer granularity)
+
+  # Zero-DCE (learning-based curve estimation)
+  zero_dce:
+    n_curves: 8                     # Number of iterative curve applications
+    device: cpu                     # Inference device (cpu or cuda)
+
+# ---------------------------------------------------------------------------
+# Metrics configuration
+# ---------------------------------------------------------------------------
+metrics:
+  enabled:                          # Metrics to compute in evaluate_all()
+    - sharpness
+    - entropy
+    - edge_density
+    - contrast
+    - niqe
+    - brisque
+    - piqe
